@@ -1,0 +1,10 @@
+# Render Blueprint: New > Blueprint > pick your GitHub repo
+services:
+  - type: web
+    name: schoolsaathi
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SCHOOLSAATHI_DEMO
+        value: "1"

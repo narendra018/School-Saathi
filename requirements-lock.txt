@@ -1,0 +1,9 @@
+# Exact versions tested on Python 3.12 (used by the Dockerfile)
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+pandas==3.0.6
+numpy==2.5.4
+scikit-learn==1.9.1
+shap==0.54.1
+joblib==1.6.0

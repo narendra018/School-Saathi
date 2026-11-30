@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SchoolSaathi – Early Warning Platform</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700&family=Noto+Sans+Gujarati:wght@400;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f1f7fd;--sf:#fff;--ink:#0f2447;--mut:#586a86;--ln:#d5e1ef;--pri:#12306b;--pri2:#e4edfc;--sb:#0f2a5c;--hi:#c62828;--md:#a86a00;--lo:#1b7f4b;--hib:#fde8e8;--mdb:#fff1d6;--lob:#dff3e8;--acc:#f2a33a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1526;--sf:#16213a;--ink:#e6ecf8;--mut:#9fb0cb;--ln:#2a3a5a;--pri:#8fb2f5;--pri2:#1f2f52;--sb:#0a1428;--hi:#ff8a80;--md:#f2b84d;--lo:#62d49a;--hib:#3d2025;--mdb:#3b2e14;--lob:#15362a}}
+:root[data-theme="dark"]{--bg:#0d1526;--sf:#16213a;--ink:#e6ecf8;--mut:#9fb0cb;--ln:#2a3a5a;--pri:#8fb2f5;--pri2:#1f2f52;--sb:#0a1428;--hi:#ff8a80;--md:#f2b84d;--lo:#62d49a;--hib:#3d2025;--mdb:#3b2e14;--lob:#15362a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans","Noto Sans Gujarati",system-ui,sans-serif}
+.gu{font-family:"Noto Sans Gujarati","Public Sans",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+aside{background:var(--sb);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;padding:0 8px 14px}
+aside button.nv{display:flex;gap:10px;align-items:center;background:none;border:0;color:#c9d6f0;padding:10px;border-radius:8px;cursor:pointer;text-align:left}
+aside button.nv:hover{background:#ffffff18}aside button.nv[aria-current=page]{background:#fff;color:#0f2a5c;font-weight:700}
+aside svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.who{margin-top:auto;font-size:13px;padding:8px;border-top:1px solid #ffffff30}
+main{padding:22px 24px 48px;min-width:0}
+@media(max-width:820px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}.logo,.who{display:none}aside button.nv{white-space:nowrap}main{padding:16px 14px 40px}}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 16px;max-width:75ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-bottom:16px}
+.kpi,.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:27px;line-height:1.1}.kpi small{color:var(--mut)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;margin-bottom:14px}
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:980px){.split{grid-template-columns:1fr}}
+.cv{position:relative;height:240px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:500;padding:7px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--ln);vertical-align:top}tr.sel td{background:var(--pri2)}
+.lk{background:none;border:0;padding:0;color:var(--pri);font-weight:700;cursor:pointer;text-align:left;text-decoration:underline}
+.pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.High,.s0{background:var(--hib);color:var(--hi)}.Medium,.s1,.s4{background:var(--mdb);color:var(--md)}.Low,.s3{background:var(--lob);color:var(--lo)}.s2{background:var(--pri2);color:var(--pri)}
+.btn{background:var(--pri);color:var(--bg);border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+.btn.alt{background:none;color:var(--pri);border:1px solid var(--pri)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools input,.tools select,.f input,.f select,.f textarea{padding:7px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);min-width:0}
+.chip{border:1px solid var(--ln);background:var(--sf);padding:5px 13px;border-radius:99px;cursor:pointer}.chip[aria-pressed=true]{background:var(--pri);color:var(--bg);border-color:var(--pri)}
+.note{color:var(--mut);font-size:13px}.warn{background:var(--mdb);color:var(--md);border-radius:8px;padding:9px 12px;font-size:13.5px;font-weight:500;margin-bottom:14px}
+.f label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}.f input,.f select,.f textarea{width:100%}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.big{font-size:42px;font-weight:700;line-height:1}.big small{font-size:15px;color:var(--mut);font-weight:400}
+.meter{height:10px;background:var(--ln);border-radius:6px;overflow:hidden;margin:10px 0}.meter i{display:block;height:100%;background:var(--acc)}
+.strip{display:grid;grid-template-columns:repeat(30,1fr);gap:2px}.strip i{height:16px;border-radius:2px;background:var(--lo)}.strip i.a{background:var(--hi)}
+ul.l{margin:6px 0;padding-left:20px}ul.l li{margin:3px 0}
+.sms{background:var(--lob);border-radius:14px 14px 14px 3px;padding:12px 14px;margin:10px 0;max-width:520px}
+.over{background:var(--hi);color:#fff;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700}
+.login{max-width:440px;margin:7vh auto;padding:0 16px}.login .card{margin-top:14px}
+.login button.acc{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;background:var(--sf);border:1px solid var(--ln);border-radius:10px;cursor:pointer}
+.login button.acc:hover{border-color:var(--pri)}
+.lrole{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 12px}.lrole .chip{border-radius:10px;padding:8px 4px;text-align:center;font-weight:600}
+.pw{position:relative}.pw input{padding-right:70px}.pw .lk{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px}
+.shp{display:grid;grid-template-columns:1fr 90px 52px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.shp .sb{height:8px;background:var(--pri2);border-radius:4px;overflow:hidden}.shp .sb i{display:block;height:100%}.shp .up{background:var(--hi)}.shp .dn{background:var(--pri)}.shp b{text-align:right}
+.lerr{background:var(--hib);color:var(--hi);border-radius:8px;padding:9px 12px;font-size:13.5px;font-weight:500;margin-top:12px}
+.login .btn.full{width:100%;margin-top:16px;min-height:46px}.demo{background:var(--pri2);border-radius:10px;padding:10px 12px;margin-top:14px;font-size:13px}.demo code{font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pri);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+body{font-size:16px}.btn,.chip{min-height:42px}.btn{transition:transform .1s,box-shadow .15s}.btn:hover:not(:disabled){box-shadow:0 2px 8px #0003;transform:translateY(-1px)}tbody tr:hover td{background:var(--pri2)}.card{box-shadow:0 1px 3px #0f244714}.hero{background:var(--sb);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:16px}.hero .btn{background:var(--acc);color:#0f2447}.hero .btn.alt{background:none;color:#fff;border:1px solid #fff}.login button.acc{padding:16px;font-size:16px}
+@media(max-width:820px){aside{position:fixed;bottom:0;left:0;right:0;top:auto;z-index:8;border-top:1px solid #ffffff40;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}main{padding-bottom:96px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+</style>
+</head>
+<body>
+<div id="root"></div><div id="toast" role="status" aria-live="polite"></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TODAY="2026-11-26",MON=["Jun","Jul","Aug","Sep","Oct","Nov"],schools=["Daskroi Primary School"];
+const STS=["Flagged","Contacted","Intervention in progress","Recovered","Further review required"];
+const FN=["Aarav","Diya","Riya","Kavya","Harsh","Nisha","Jayesh","Pooja","Kunal","Meera","Dev","Anjali","Mihir","Hetal","Yash","Komal","Rahul","Sneha","Bhavin","Tanvi","Vikram","Divya","Karan","Falguni"];
+const LN=["Patel","Solanki","Thakor","Parmar","Rathod","Vaghela","Chauhan","Desai","Makwana","Zala","Prajapati","Rabari","Barot","Dabhi","Gohil","Mehta"];
+const USERS={teacher:{name:"Hetal Shah",role:"Teacher",cls:[5,6],d:"Sees only Class 5 and 6. Can update cases and send notifications."},principal:{name:"R. K. Desai",role:"Principal",d:"Sees every class in Daskroi Primary School. Can update cases and send notifications."},crc:{name:"M. J. Joshi",role:"CRC Officer",d:"Sees every class. View only. Receives cases escalated by the Principal."}};
+const W=[["c","5 or more consecutive absences",35],["p","Monthly attendance below 75%",30],["d","Weekly attendance drop of 20+ points",20],["g","Declining grades",10],["f","Financial hardship",5],["m","Migration risk",5],["a","Academic disinterest",5],["h","Health or distance barrier",5],["t","Attendance falling 3+ months in a row",10],["w","Mostly Monday or Friday absences",5],["l","Latest marks below 40%",5]];
+const TPL=[{n:"Attendance concern",gu:"નમસ્તે વાલીઓ, તમારા બાળકની શાળામાં હાજરી અંગે શિક્ષક સાથે વાત કરવા વિનંતી છે. બાળકના શિક્ષણને સતત રાખવા માટે શાળા તમારી સાથે સહયોગ કરવા તૈયાર છે.",en:"Dear parents, we request you to speak with the teacher about your child's attendance. The school is ready to work with you to keep your child's education going."},
+{n:"Meeting invitation",gu:"નમસ્તે વાલીઓ, તમારા બાળકના અભ્યાસ અંગે ચર્ચા કરવા કૃપા કરીને આ અઠવાડિયે શાળાની મુલાકાત લો.",en:"Dear parents, please visit the school this week to discuss your child's studies."},
+{n:"Scheme information",gu:"નમસ્તે વાલીઓ, તમારા બાળક માટે શિષ્યવૃત્તિ યોજનાનો લાભ મળી શકે છે. વધુ માહિતી માટે શાળાનો સંપર્ક કરો.",en:"Dear parents, your child may be eligible for a scholarship scheme. Please contact the school for details."}];
+let seed,rnd,ri,pick,S,rows,T,AUD,NH,MK={},LG="en",U=null,ST={page:"dash",sel:null,q:"",cls:"All",risk:"All",sort:"risk",f:"All",tk:null,p:null,m:{sid:null,tpl:0,lang:"gu",ok:false}};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+function inp(s){const a=s.daily;let c=0;for(let k=29;k>=0&&!a[k];k--)c++;const m=s.monthly,ab=a.filter(v=>!v).length,mfc=a.filter((v,k)=>!v&&(k%5==0||k%5==4)).length,w=(x,y)=>a.slice(x,y).reduce((p,q)=>p+q,0)*20;
+ return{consec:c,pct:Math.round(a.reduce((p,q)=>p+q,0)/.3),drop:Math.max(0,Math.round(w(20,25)-w(25,30))),g:s.marks[3]<s.marks[0]-8,fin:s.fin,mig:s.mig,dis:s.dis,hlt:s.hlt,tr:m[2]>m[3]&&m[3]>m[4]&&m[4]>m[5],mf:ab>=4&&mfc/ab>=.6,l:s.marks[3]<40}}
+function score(i){const on={c:i.consec>=5,p:i.pct<75,d:i.drop>=20,g:i.g,f:i.fin===true,m:i.mig===true,a:i.dis===true,h:i.hlt===true,t:i.tr,w:i.mf,l:i.l};
+ const fs=W.filter(w=>on[w[0]]).map(w=>({k:w[0],label:w[1],pts:w[2]})),sc=fs.reduce((a,f)=>a+f.pts,0);return{sc,fs,band:sc<25?"Low":sc<50?"Medium":"High"}}
+function recs(i){const r=[];
+ if(i.mig===true)r.push({issue:"Seasonal migration",actions:["CRC notification","Seasonal hostel support","School transfer continuity assistance"]});
+ if(i.fin===true)r.push({issue:"Financial hardship",actions:["Scholarship eligibility check","Uniform and book assistance","Government scheme referral"]});
+ if(i.g||i.l||i.dis===true)r.push({issue:"Academic difficulty",actions:["Remedial classes","Teacher counselling","Peer mentoring"]});
+ if(i.hlt===true)r.push({issue:"Health or distance barrier",actions:["Transport support","Health referral (ASHA or PHC)"]});
+ if(i.mf)r.push({issue:"Weekday absence pattern",actions:["Talk with the family about Monday and Friday absences","Check market-day or travel commitments"]});
+ if(!r.length&&(i.consec>=5||i.pct<75||i.drop>=20||i.tr))r.push({issue:"Attendance concern",actions:["Teacher call or home visit within 3 days"]});return r}
+const dt=o=>{const d=new Date(TODAY);d.setDate(d.getDate()+o);return d.toISOString().slice(0,10)};
+const ad=(x,n)=>{const d=new Date(x);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};const teacherOf=s=>({3:"Rajesh Trivedi",4:"Rajesh Trivedi",5:"Hetal Shah",6:"Hetal Shah",7:"Anita Makwana",8:"Anita Makwana"})[s.cls];
+function log(what){AUD.unshift({t:TODAY+" "+new Date().toTimeString().slice(0,5),who:U?U.name+" ("+U.role+")":"System",what});if(U)touch()}
+function addTask(s,issue,action,fresh){if(T.some(t=>t.sid==s.id&&t.action==action))return false;
+ const a=fresh?TODAY:dt(-ri(1,10));T.push({id:"T-"+(100+T.length+1),sid:s.id,issue,action,teacher:teacherOf(s),assigned:a,deadline:fresh?dt(3):dt(ri(-4,5)+(a<dt(-6)?0:3)),status:0,notes:[]});return true}
+function init(){seed=11;rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));pick=a=>a[ri(0,a.length-1)];
+ S=[];T=[];AUD=[];NH=[];MK={};
+ for(let i=0;i<60;i++){const t=i<14?"mfadhhfmahdhhf"[i]:pick(["h","h","h","h","h","m","f","a","d"]),bad="mfad".includes(t);
+  const base=t=="h"?ri(88,97):t=="m"?ri(78,88):t=="f"?ri(62,72):t=="a"?ri(70,80):ri(66,76),sl=bad?ri(2,4):0;
+  const monthly=[0,1,2,3,4,5].map(k=>clamp(base+(5-k)*sl+ri(-2,2),35,99));
+  const daily=Array.from({length:30},()=>rnd()<monthly[5]/100?1:0);if(t=="m"){const k=ri(5,9);for(let j=30-k;j<30;j++)daily[j]=0}
+  const m0=t=="a"?ri(68,78):ri(55,88),st=t=="a"?ri(9,12):0,un=()=>rnd()<.07?null:false;
+  const school=0,cls=i<14?5+i%2:ri(3,8);
+  S.push({id:"SS-"+(1001+i),name:pick(FN)+" "+pick(LN),school,cls,sec:pick(["A","B"]),monthly,daily,marks:[0,1,2,3].map(k=>clamp(m0-k*st+ri(-3,3),20,98)),
+   fin:t=="f"?true:un(),mig:t=="m"?true:un(),dis:t=="a"?true:un(),hlt:t=="d"?true:un(),parent:"+91 98xxx xx"+ri(100,999)})}
+ rows=S.map(s=>{const i=inp(s);return{s,i,r:score(i)}});
+ rows.forEach(x=>{x.s.teacher=teacherOf(x.s);if(x.r.band!="Low")recs(x.i).slice(0,2).forEach(g=>addTask(x.s,g.issue,g.actions[0]))});
+ const notes=["Phone call made to guardian.","Home visit done, family cooperative.","Referral form submitted to CRC.","Remedial class scheduled."];
+ T.forEach(t=>{const r=rnd();t.status=r<.3?0:r<.55?1:r<.8?2:r<.9?3:4;if(t.status){t.notes.push({d:t.assigned,by:t.teacher,t:pick(notes)});const c=ad(t.assigned,ri(1,5));t.contacted=c>TODAY?TODAY:c}});
+ log("Demo data loaded (60 fictional students)");}
+const caseStat=id=>{const a=T.filter(t=>t.sid==id);return!a.length?"No active case":a.every(t=>t.status==3)?"Recovered":STS[a.find(t=>t.status!=3).status]};
+const isRec=id=>caseStat(id)=="Recovered",vis=()=>rows.filter(x=>U.role!="Teacher"||U.cls.includes(x.s.cls));
+const vt=()=>{const ids=new Set(vis().map(x=>x.s.id));return T.filter(t=>ids.has(t.sid))};
+const edit=()=>U.role!="CRC Officer",pill=b=>`<span class="pill ${b}">${{High:"▲",Medium:"◆",Low:"●"}[b]} ${b}</span>`,sp=t=>`<span class="pill s${t.status}">${STS[t.status]}</span>`,od=t=>t.status!=3&&t.deadline<TODAY;
+const cd=t=>t.contacted?Math.max(1,Math.round((new Date(t.contacted)-new Date(t.assigned))/864e5)):null;
+const lvl=t=>{if(!od(t))return"";const d=Math.round((new Date(TODAY)-new Date(t.deadline))/864e5);return d>=4?"Principal (refer to CRC or BEO)":"Principal"};
+function causes(v){const m={};v.filter(x=>!isRec(x.s.id)&&x.r.band!="Low").forEach(x=>recs(x.i).forEach(g=>m[g.issue]=(m[g.issue]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function counts(v){const rc=v.filter(x=>isRec(x.s.id)),o=v.filter(x=>!isRec(x.s.id)),n=b=>o.filter(x=>x.r.band==b).length;return{tot:v.length,hi:n("High"),md:n("Medium"),lo:n("Low"),rec:rc.length}}
+function toast(m){const e=$("toast");e.textContent=m;e.className="on";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",2600)}
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();let CH=[];
+function ch(id,cfg){if(!window.Chart||!$(id))return;cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:12}}}},cfg.options||{});CH.push(new Chart($(id),cfg))}
+const cvs=id=>`<div class="cv"><canvas id="${id}" role="img" aria-label="Chart"></canvas></div>`;
+const kp=(v,l,c)=>`<div class="kpi"><b${c?` style="color:var(--${c})"`:""}>${v}</b><small>${l}</small></div>`;
+const open=id=>{ST.sel=id;ST.page="profile";render()};
+const bindS=()=>document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>open(b.dataset.s));
+function classBar(id,v){const cl=[3,4,5,6,7,8].filter(c=>v.some(x=>x.s.cls==c));ch(id,{type:"bar",data:{labels:cl.map(c=>"Class "+c),datasets:[["High","hi","hi"],["Medium","md","md"],["Low","lo","lo"]].map(d=>({label:d[0],data:cl.map(c=>counts(v.filter(x=>x.s.cls==c))[d[2]]),backgroundColor:cv("--"+d[1])}))},options:{scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}}})}
+function fc(s){const m=s.monthly,my=m.reduce((a,b)=>a+b,0)/6,sl=m.reduce((a,y,k)=>a+(k-2.5)*(y-my),0)/m.reduce((a,_,k)=>a+(k-2.5)**2,0);return{sl,proj:clamp(Math.round(my+sl*3.5),0,100),mo:m[5]<75?0:sl<0?Math.ceil((m[5]-75)/-sl):null}}
+const fcText=s=>{const f=fc(s);return"Trend forecast: about "+f.proj+"% attendance next month"+(f.mo===0?", already below 75%":f.mo?", crossing 75% in about "+f.mo+" month"+(f.mo>1?"s":""):"")+" if the current pattern continues. This is a simple linear trend, not a certainty."};
+const trend=s=>{const d=s.monthly[5]-s.monthly[3];return d<=-5?'<span style="color:var(--hi)">Falling</span>':d>=5?'<span style="color:var(--lo)">Improving</span>':"Stable"};
+function watchCard(v){const w=v.filter(x=>!isRec(x.s.id)&&x.s.monthly[5]>=75).map(x=>({x,f:fc(x.s)})).filter(o=>o.f.mo>0&&o.f.mo<=2).slice(0,6);
+ return`<div class="card"><h2>Early-warning watch list</h2><p class="note">Attendance is still above 75%, but the trend points below it within 2 months.</p>${w.length?`<ul class="l" style="list-style:none;padding:0">${w.map(o=>`<li><button class="lk" data-s="${o.x.s.id}">${esc(o.x.s.name)}</button> <span class="note">class ${o.x.s.cls}${o.x.s.sec}, ${o.x.s.monthly[5]}% now, about ${o.f.proj}% next month</span></li>`).join("")}</ul>`:'<p class="note">No students are trending toward the threshold.</p>'}</div>`}
+const IC={att:"M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",dash:"M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",students:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",predict:"M22 12h-4l-3 9L9 3l-3 9H2",interv:"M9 2h6v4H9zM5 4h2v2h10V4h2a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z",notify:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",analytics:"M3 3v18h18M7 14l4-4 4 4 5-6",eval:"M3 3v18h18M7 16V9M12 16V5M17 16v-4",ai:"M12 3v18M3 12h18M5 5l14 14M19 5L5 19",settings:"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"};
+const GU={"Dashboard":"ડેશબોર્ડ","Students":"વિદ્યાર્થીઓ","Attendance Entry":"હાજરી નોંધણી","Explainable Risk Score":"સમજાવી શકાય તેવો જોખમ સ્કોર","Interventions":"હસ્તક્ષેપ","Gujarati Notifications":"ગુજરાતી સૂચનાઓ","Analytics and Reports":"વિશ્લેષણ અને અહેવાલ","Settings":"સેટિંગ્સ","Sign out":"બહાર નીકળો","Enrolled students":"નોંધાયેલા વિદ્યાર્થીઓ","High risk":"ઊંચું જોખમ","Medium risk":"મધ્યમ જોખમ","Low risk":"ઓછું જોખમ","Recovered after intervention":"સહાય પછી સુધારો","Pending intervention cases":"બાકી કેસ","Welcome":"સ્વાગત છે","Review urgent cases":"તાત્કાલિક કેસ જુઓ","Mark today's attendance":"આજની હાજરી નોંધો"},t_=x=>LG=="gu"&&GU[x]||x;
+const NAV=[["dash","Dashboard"],["students","Students"],["att","Attendance Entry"],["predict","Explainable Risk Score"],["interv","Interventions"],["notify","Gujarati Notifications"],["analytics","Analytics and Reports"],["ai","AI Model Lab"],["eval","Model Evaluation"],["settings","Settings"]];
+const LOGO=`<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#fff"/><path d="M17 11c-2-2-5-2.5-8-2v14c3-.5 6 0 8 2 2-2 5-2.5 8-2V9c-3-.5-6 0-8 2z" fill="#12306b"/><circle cx="26" cy="9" r="3.5" fill="#f2a33a"/></svg>`;
+
+// ---------- pages ----------
+const P={};
+P.dash=()=>{const v=vis(),c=counts(v),pend=vt().filter(t=>t.status!=3);
+ const top=v.filter(x=>!isRec(x.s.id)&&x.r.band=="High").sort((a,b)=>b.r.sc-a.r.sc).slice(0,5),due=pend.slice().sort((a,b)=>a.deadline<b.deadline?-1:1).slice(0,6);
+ return`<h1>${t_("Dashboard")}</h1><p class="sub">${U.role!=="Teacher"?schools[0]:schools[0]+", Class 5 and 6"}. Demo data only.</p>
+ <div class="hero"><h2 style="margin:0 0 6px;font-size:19px">${t_("Welcome")}, ${esc(U.name)}</h2><p style="margin:0 0 12px">${LG=="gu"?`${c.hi} બાળકોને ઊંચું જોખમ છે અને ${vt().filter(od).length} કાર્યો મુદતવીત છે.`:`${c.hi} children are at high risk and ${vt().filter(od).length} follow-ups are overdue.`}</p><button class="btn" data-go="interv" data-f="Overdue">${t_("Review urgent cases")}</button> <button class="btn alt" data-go="att">${t_("Mark today's attendance")}</button></div>
+ ${ST.tip?"":`<div class="card" style="margin-bottom:16px"><h2>New here? Three simple steps</h2><ol class="l"><li><b>Mark attendance</b> each day. Tick only the absent children.</li><li><b>Check flagged children</b> on this page and call their guardians.</li><li><b>Update the case</b> after you speak with the family.</li></ol><button class="btn alt" id="tip">Got it, hide this</button></div>`}
+ <div class="kpis">${kp(c.tot,t_("Enrolled students"))}${kp(c.hi,t_("High risk"),"hi")}${kp(c.md,t_("Medium risk"),"md")}${kp(c.lo,t_("Low risk"),"lo")}${kp(c.rec,t_("Recovered after intervention"),"lo")}${kp(pend.length,t_("Pending intervention cases"))}</div>
+ <div class="g2"><div class="card"><h2>Attendance trend (average %)</h2>${cvs("c1")}</div><div class="card"><h2>Risk distribution</h2>${cvs("c2")}</div>
+ <div class="card"><h2>Likely causes behind flags</h2>${cvs("c3")}</div><div class="card"><h2>Class-wise risk comparison</h2>${cvs("c4")}</div></div>
+ <div class="g2">${watchCard(v)}<div class="card"><h2>Recent alerts</h2>${top.length?`<ul class="l" style="list-style:none;padding:0">${top.map(x=>`<li><button class="lk" data-s="${x.s.id}">${esc(x.s.name)}</button> ${pill("High")} <span class="note">score ${x.r.sc}, ${x.i.consec} days absent, ${x.i.pct}% attendance</span></li>`).join("")}</ul>`:`<p class="note">No high-risk alerts.</p>`}</div>
+ <div class="card"><h2>Pending teacher follow-ups</h2><ul class="l" style="list-style:none;padding:0">${due.map(t=>`<li>${t.id} · ${esc(t.action)} <span class="note">(${esc(t.teacher)}, due ${t.deadline})</span> ${od(t)?'<span class="over">Overdue</span>':""}</li>`).join("")||'<li class="note">Nothing pending.</li>'}</ul></div></div>`};
+P.dash.after=()=>{const v=vis(),c=counts(v),cz=causes(v);
+ ch("c1",{type:"line",data:{labels:MON,datasets:[{label:"Attendance %",data:MON.map((_,k)=>avg(v.map(x=>x.s.monthly[k]))),borderColor:cv("--pri"),backgroundColor:cv("--pri"),tension:.3}]},options:{scales:{y:{min:40,max:100}}}});
+ ch("c2",{type:"doughnut",data:{labels:["High","Medium","Low","Recovered"],datasets:[{data:[c.hi,c.md,c.lo,c.rec],backgroundColor:[cv("--hi"),cv("--md"),cv("--lo"),cv("--pri")],borderColor:cv("--sf")}]}});
+ ch("c3",{type:"bar",data:{labels:cz.map(a=>a[0]),datasets:[{label:"Students",data:cz.map(a=>a[1]),backgroundColor:cv("--pri")}]},options:{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{precision:0}}}}});
+ classBar("c4",v);bindS();document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ST.page=b.dataset.go;if(b.dataset.f)ST.f=b.dataset.f;render();window.scrollTo(0,0)});const tp=$("tip");if(tp)tp.onclick=()=>{ST.tip=1;render()}};
+P.students=()=>`<h1>Student directory</h1><p class="sub">Search, filter and open a student profile. Risk levels are heuristic scores that need human review.</p>
+ <div class="tools"><input id="q" type="search" placeholder="Search name or ID" aria-label="Search students" value="${esc(ST.q)}">
+ <select id="fc" aria-label="Class"><option>All</option>${[3,4,5,6,7,8].map(c=>`<option ${ST.cls==c?"selected":""}>${c}</option>`).join("")}</select>
+ <select id="fr" aria-label="Risk level">${["All","High","Medium","Low"].map(c=>`<option ${ST.risk==c?"selected":""}>${c}</option>`).join("")}</select>
+ <select id="fs" aria-label="Sort">${[["risk","Sort: highest risk"],["al","Sort: attendance, low to high"],["ah","Sort: attendance, high to low"],["nm","Sort: name"]].map(o=>`<option value="${o[0]}" ${ST.sort==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>
+ <div class="card tw"><table><thead><tr><th>ID</th><th>Student</th><th>Class</th><th>Trend</th><th>Attendance</th><th>Absent run</th><th>Marks</th><th>Risk</th></tr></thead><tbody id="tb"></tbody></table></div>`;
+function tbody(){let l=vis().filter(x=>(ST.cls=="All"||x.s.cls==ST.cls)&&(ST.risk=="All"||x.r.band==ST.risk)&&(x.s.name+x.s.id).toLowerCase().includes(ST.q.toLowerCase()));
+ l.sort({risk:(a,b)=>b.r.sc-a.r.sc,al:(a,b)=>a.i.pct-b.i.pct,ah:(a,b)=>b.i.pct-a.i.pct,nm:(a,b)=>a.s.name.localeCompare(b.s.name)}[ST.sort]);
+ $("tb").innerHTML=l.map(x=>`<tr><td>${x.s.id}</td><td><button class="lk" data-s="${x.s.id}">${esc(x.s.name)}</button></td><td>${x.s.cls}${x.s.sec}</td><td>${trend(x.s)}</td><td>${x.i.pct}%</td><td>${x.i.consec} d</td><td>${x.s.marks[3]}%${x.i.g?" ▼":""}</td><td>${pill(x.r.band)}</td></tr>`).join("")||`<tr><td colspan="8" class="note">No students match these filters. Clear the search or choose All.</td></tr>`;bindS()}
+P.students.after=()=>{const g=(i,k)=>$(i).oninput=e=>{ST[k]=e.target.value;tbody()};g("q","q");g("fc","cls");g("fr","risk");g("fs","sort");tbody()};
+P.profile=()=>{const x=rows.find(r=>r.s.id==ST.sel),s=x.s,ts=T.filter(t=>t.sid==s.id);
+ return`<button class="btn alt" id="bk">Back to students</button><h1 style="margin-top:12px">${esc(s.name)} <small class="note">${s.id}</small></h1>
+ <p class="sub">Class ${s.cls}${s.sec} · ${schools[s.school]} · Class teacher ${esc(s.teacher)} · Guardian contact ${s.parent} (masked)</p>
+ <div class="g2"><div class="card"><h2>Risk score ${pill(x.r.band)}</h2><div class="big">${x.r.sc}<small> / 135 heuristic</small></div><ul class="l">${x.r.fs.map(f=>`<li>${f.label} <b>+${f.pts}</b></li>`).join("")||"<li>No factors triggered</li>"}</ul>
+ <p class="note">Prototype score for teacher review. It is not a prediction that this child will drop out.</p>
+ <p class="note">Class average attendance is ${avg(rows.filter(r=>r.s.cls==s.cls).map(r=>r.i.pct))}%. ${esc(s.name.split(" ")[0])} is at ${x.i.pct}%.</p><p class="note">${fcText(s)}</p><p><b>Current case status:</b> ${caseStat(s.id)}</p><button class="btn alt" id="rk">Open in risk tool</button></div>
+ <div class="card"><h2>Last 30 school days (red is absent)</h2><div class="strip">${s.daily.map(v=>`<i class="${v?"":"a"}"></i>`).join("")}</div><p class="note">${x.i.pct}% present, ${x.i.consec} absent days in a row.</p>${cvs("p1")}</div>
+ <div class="card"><h2>Academic performance</h2>${cvs("p2")}</div></div>
+ <div class="card" id="pm"><h2>AI model prediction</h2><p class="note">Loading...</p></div>
+ <div class="g2"><div class="card"><h2>Interventions and teacher notes</h2>${ts.length?ts.map(t=>`<p><b>${t.id}</b> ${esc(t.action)} ${sp(t)}<br><span class="note">${esc(t.issue)} · due ${t.deadline}</span>${t.notes.map(n=>`<br>“${esc(n.t)}” <span class="note">${esc(n.by)}, ${n.d}</span>`).join("")}</p>`).join(""):'<p class="note">No interventions yet.</p>'}</div>
+ <div class="card"><h2>Audit trail</h2>${AUD.filter(a=>a.what.includes(s.id)).slice(0,6).map(a=>`<p class="note" style="margin:4px 0">${a.t} · ${esc(a.who)}: ${esc(a.what)}</p>`).join("")||'<p class="note">No updates recorded this session.</p>'}</div></div>`};
+P.profile.after=()=>{const x=rows.find(r=>r.s.id==ST.sel),s=x.s;profileModel(s,x);
+ $("bk").onclick=()=>{ST.page="students";render()};$("rk").onclick=()=>{ST.p=Object.assign(fromStudent(s),{sid:s.id});ST.page="predict";render()};
+ const f=fc(s);ch("p1",{type:"line",data:{labels:[...MON,"Dec (forecast)"],datasets:[{label:"Monthly attendance %",data:s.monthly,borderColor:cv("--pri"),tension:.3},{label:"Forecast",data:[null,null,null,null,null,s.monthly[5],f.proj],borderColor:cv("--hi"),borderDash:[6,4]}]},options:{scales:{y:{min:30,max:100}}}});
+ ch("p2",{type:"line",data:{labels:["Unit 1","Unit 2","Unit 3","Unit 4"],datasets:[{label:"Marks %",data:s.marks,borderColor:cv("--lo"),tension:.3}]},options:{scales:{y:{min:0,max:100}}}});
+ };
+const yn=v=>v===true?"Yes":v===false?"No":"Unknown",fromStudent=s=>{const i=inp(s);return{consec:i.consec,pct:i.pct,drop:i.drop,g:i.g?"Yes":"No",fin:yn(s.fin),mig:yn(s.mig),dis:yn(s.dis),hlt:yn(s.hlt),tr:i.tr?"Yes":"No",mf:i.mf?"Yes":"No",mk:s.marks[3],sid:""}};
+P.predict=()=>{if(!ST.p)ST.p={consec:0,pct:90,drop:0,g:"No",fin:"Unknown",mig:"Unknown",dis:"Unknown",hlt:"Unknown",tr:"No",mf:"No",mk:70,sid:""};const p=ST.p;
+ const sel=(id,l)=>`<div><label for="${id}">${l}</label><select id="${id}">${["Yes","No","Unknown"].map(o=>`<option ${p[id]==o?"selected":""}>${o}</option>`).join("")}</select></div>`;
+ return`<h1>Explainable risk score</h1><div class="warn">Prototype heuristic score. It is not a validated probability of dropping out. A teacher or principal must verify every case before any action, and no child is labelled or excluded because of a score.</div>
+ <div class="split"><div class="card f"><h2>Student signals</h2><label for="sid">Load a student (optional)</label><select id="sid"><option value="">Manual entry</option>${vis().map(x=>`<option value="${x.s.id}" ${p.sid==x.s.id?"selected":""}>${x.s.id} ${esc(x.s.name)}</option>`).join("")}</select>
+ <div class="fg"><div><label for="consec">Consecutive absence days</label><input id="consec" type="number" min="0" max="30" value="${p.consec}"></div><div><label for="pct">Monthly attendance %</label><input id="pct" type="number" min="0" max="100" value="${p.pct}"></div>
+ <div><label for="drop">Weekly attendance decline (points)</label><input id="drop" type="number" min="0" max="100" value="${p.drop}"></div>${sel("g","Grades declining")}${sel("fin","Financial hardship")}${sel("mig","Migration risk")}${sel("dis","Academic disinterest")}${sel("hlt","Health or distance barrier")}${sel("tr","Attendance falling 3+ months in a row")}${sel("mf","Mostly Monday or Friday absences")}<div><label for="mk">Latest marks %</label><input id="mk" type="number" min="0" max="100" value="${p.mk}"></div></div>
+ <p class="note">11 weighted signals, 135 points at most. Unknown counts as 0, so confirm it with the family or school.</p></div>
+ <div class="card" id="pres"></div></div>`};
+const readP=()=>{const g=i=>$(i).value;return Object.assign(ST.p,{consec:+g("consec")||0,pct:+g("pct")||0,drop:+g("drop")||0,g:g("g"),fin:g("fin"),mig:g("mig"),dis:g("dis"),hlt:g("hlt"),tr:g("tr"),mf:g("mf"),mk:g("mk")===""?100:+g("mk")})};
+const toI=p=>({consec:p.consec,pct:p.pct,drop:p.drop,g:p.g=="Yes",fin:p.fin=="Yes"?true:p.fin=="No"?false:null,mig:p.mig=="Yes"?true:p.mig=="No"?false:null,dis:p.dis=="Yes"?true:p.dis=="No"?false:null,hlt:p.hlt=="Yes"?true:p.hlt=="No"?false:null,tr:p.tr=="Yes",mf:p.mf=="Yes",l:p.mk<40});
+function showP(){const i=toI(ST.p),r=score(i),rc=recs(i),s=rows.find(x=>x.s.id==ST.p.sid),bd=v=>v<25?"Low":v<50?"Medium":"High",unk=["fin","mig","dis","hlt"].filter(k=>ST.p[k]=="Unknown").length,
+ lower=`<h2>What would lower this score</h2>`+(r.fs.length?`<ul class="l">${r.fs.slice().sort((a,b)=>b.pts-a.pts).slice(0,4).map(f=>`<li>If “${f.label.toLowerCase()}” is resolved: <b>${r.sc-f.pts}</b> (${bd(r.sc-f.pts)})</li>`).join("")}</ul>`:'<p class="note">Nothing to lower.</p>')+`<p class="note">Data completeness: ${4-unk} of 4 context questions answered.${unk?" Unknown answers count as 0 points, so the true score may be higher.":""}</p>`+(s?`<p class="note">${fcText(s.s)}</p>`:"");
+ $("pres").innerHTML=`<h2>Result</h2><div class="big">${r.sc}<small> / 135</small></div><div class="meter"><i style="width:${Math.min(100,r.sc/135*100)}%"></i></div><p>${pill(r.band)} <span class="note">Low below 25, Medium 25 to 49, High 50 or more</span></p>
+ <h2>Why this score</h2>${r.fs.length?`<ul class="l">${r.fs.map(f=>`<li>${f.label} <b>+${f.pts}</b></li>`).join("")}</ul><p>Flagged for review because of ${r.fs.map(f=>f.label.toLowerCase()).join(", ")}. This is a prompt for a human conversation, not a decision.</p>`:`<p>No risk factors are triggered with these inputs.</p>`}
+ ${lower}<h2>Suggested interventions</h2>${rc.length?rc.map(g=>`<p style="margin:6px 0"><b>${g.issue}</b></p><ul class="l">${g.actions.map(a=>`<li>${a}</li>`).join("")}</ul>`).join(""):'<p class="note">None needed right now.</p>'}
+ <button class="btn" id="mk" ${s&&edit()&&rc.length?"":"disabled"}>Create intervention tasks</button><p class="note">${s?(edit()?"Each suggestion becomes a trackable task for the class teacher.":"Your role is view only."):"Load a student above to create tasks."}</p>`;
+ const b=$("mk");if(b)b.onclick=()=>{let n=0;rc.forEach(g=>g.actions.forEach(a=>{if(addTask(s.s,g.issue,a))n++}));log(n+" intervention task(s) created for "+s.s.id+" after review");toast(n?n+" task(s) created. See Interventions.":"These tasks already exist.");showP()}}
+P.predict.after=()=>{document.querySelectorAll("#consec,#pct,#drop,#g,#fin,#mig,#dis,#hlt,#tr,#mf,#mk").forEach(e=>e.oninput=()=>{readP();showP()});
+ $("sid").onchange=e=>{const x=rows.find(r=>r.s.id==e.target.value);ST.p=x?Object.assign(fromStudent(x.s),{sid:x.s.id}):Object.assign(ST.p,{sid:""});render()};showP()};
+P.interv=()=>{const l=vt(),n=k=>k=="All"?l.length:k=="Overdue"?l.filter(od).length:l.filter(t=>STS[t.status]==k).length;
+ return`<h1>Intervention management</h1><p class="sub">Every case needs a human check before its status changes. Overdue cases escalate to the Principal. After 4 days late, the Principal refers them to the CRC or Block Education Officer outside this app. ${edit()?"":"Your role is view only."}</p>
+ <div class="tools">${["All","Overdue",...STS].map(k=>`<button class="chip" data-f="${k}" aria-pressed="${ST.f==k}">${k} (${n(k)})</button>`).join("")}</div>
+ <div class="split"><div class="card tw"><table><thead><tr><th>Task</th><th>Student</th><th>Issue and action</th><th>Teacher</th><th>Due</th><th>Status</th></tr></thead><tbody>${l.filter(t=>ST.f=="All"||(ST.f=="Overdue"?od(t):STS[t.status]==ST.f)).sort((a,b)=>a.deadline<b.deadline?-1:1).map(t=>`<tr class="${ST.tk==t.id?"sel":""}"><td><button class="lk" data-t="${t.id}">${t.id}</button></td><td>${t.sid}</td><td>${esc(t.issue)}<br><span class="note">${esc(t.action)}</span></td><td>${esc(t.teacher)}</td><td>${t.deadline} ${od(t)?`<span class="over">Overdue</span><br><span class="note">Escalated to ${lvl(t)}</span>`:""}</td><td>${sp(t)}</td></tr>`).join("")||'<tr><td colspan="6" class="note">No cases in this view.</td></tr>'}</tbody></table></div><div id="tp"></div></div>`};
+P.interv.after=()=>{document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ST.f=b.dataset.f;render()});document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ST.tk=b.dataset.t;render()});
+ const t=T.find(k=>k.id==ST.tk),el=$("tp");if(!t){el.innerHTML=`<div class="card"><p class="note">Select a task to see details, update its status and record a follow-up note.</p></div>`;return}
+ el.innerHTML=`<div class="card f"><h2>${t.id}: ${esc(t.action)}</h2><p class="note">${t.sid} · ${esc(t.issue)} · assigned ${t.assigned} · due ${t.deadline} · teacher ${esc(t.teacher)}</p>
+ ${t.notes.map(n=>`<p style="margin:4px 0">“${esc(n.t)}” <span class="note">${esc(n.by)}, ${n.d}</span></p>`).join("")||'<p class="note">No notes yet.</p>'}
+ ${edit()?`<label for="ns">Status</label><select id="ns">${STS.map((s,k)=>`<option value="${k}" ${t.status==k?"selected":""}>${s}</option>`).join("")}</select><label for="nn">Follow-up note</label><textarea id="nn" rows="3" placeholder="What happened, and what is next?"></textarea>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="vf" style="width:auto"> I have verified this with the family or school records</label><p><button class="btn" id="sv">Save update</button></p>`:'<p class="note">View only for your role.</p>'}</div>`;
+ if($("sv"))$("sv").onclick=()=>{const ns=+$("ns").value,nn=$("nn").value.trim();if(!$("vf").checked){toast("Please confirm human verification first");return}
+  if(ns==t.status&&!nn){toast("Nothing to save yet");return}
+  if(nn)t.notes.push({d:TODAY,by:U.name,t:nn});if(ns!=t.status)log(t.id+" ("+t.sid+") "+STS[t.status]+" to "+STS[ns]);else log("Note added to "+t.id+" ("+t.sid+")");if(ns>0&&!t.contacted)t.contacted=TODAY;t.status=ns;toast("Case updated and logged");render()}};
+P.notify=()=>{const m=ST.m,v=vis();if(!m.sid)m.sid=v[0].s.id;const s=rows.find(x=>x.s.id==m.sid).s,tp=TPL[m.tpl];
+ return`<h1>Gujarati notifications</h1><div class="warn">Simulation only. No SMS or WhatsApp is sent. A live service needs an authorised API and recorded guardian consent.</div>
+ <div class="split"><div class="card f"><h2>Compose</h2><label for="ms">Parent contact (demo, masked)</label><select id="ms">${v.map(x=>`<option value="${x.s.id}" ${m.sid==x.s.id?"selected":""}>${x.s.id} · guardian of ${esc(x.s.name)} · ${x.s.parent}</option>`).join("")}</select>
+ <label for="mt">Message</label><select id="mt">${TPL.map((t,k)=>`<option value="${k}" ${m.tpl==k?"selected":""}>${t.n}</option>`).join("")}</select>
+ <p><button class="chip" data-l="gu" aria-pressed="${m.lang=="gu"}">Gujarati</button> <button class="chip" data-l="en" aria-pressed="${m.lang=="en"}">English</button></p>
+ <div class="sms ${m.lang=="gu"?"gu":""}">${tp[m.lang]}</div><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="mc" style="width:auto" ${m.ok?"checked":""}> Guardian consent is on file (demo)</label>
+ <p><button class="btn" id="sn" ${edit()?"":"disabled"}>Send test notification</button></p>${edit()?"":'<p class="note">View only for your role.</p>'}</div>
+ <div class="card tw"><h2>Notification history</h2><table><thead><tr><th>When</th><th>To</th><th>Message</th><th>Result</th></tr></thead><tbody>${NH.map(h=>`<tr><td>${h.t}</td><td>${h.to}</td><td>${h.m} (${h.l})</td><td>${h.r}</td></tr>`).join("")||'<tr><td colspan="4" class="note">Nothing sent yet. Send a test to see it here.</td></tr>'}</tbody></table></div></div>`};
+P.notify.after=()=>{const m=ST.m;$("ms").onchange=e=>{m.sid=e.target.value;render()};$("mt").onchange=e=>{m.tpl=+e.target.value;render()};$("mc").onchange=e=>m.ok=e.target.checked;
+ document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{m.lang=b.dataset.l;render()});
+ $("sn").onclick=()=>{if(!m.ok){toast("Record guardian consent first");return}const s=rows.find(x=>x.s.id==m.sid).s;NH.unshift({t:TODAY+" "+new Date().toTimeString().slice(0,5),to:s.parent+" ("+s.id+")",m:TPL[m.tpl].n,l:m.lang=="gu"?"Gujarati":"English",r:"Simulated, not sent"});log("Test notification simulated for "+s.id);toast("Simulated. Nothing was actually sent.");render()}};
+P.analytics=()=>{const v=vis(),l=vt(),rc=l.filter(t=>t.status==3).length,ct=l.filter(t=>cd(t)),hi=v.filter(x=>!isRec(x.s.id)&&x.r.band=="High").sort((a,b)=>b.r.sc-a.r.sc);
+ return`<h1>Analytics and reports</h1><p class="sub">All figures use the same demo records as the dashboard.</p><div class="kpis">${kp(counts(v).rec,"Students recovered","lo")}${kp(l.length?Math.round(rc/l.length*100)+"%":"–","Tasks recovered","lo")}${kp(ct.length?(ct.reduce((a,t)=>a+cd(t),0)/ct.length).toFixed(1)+" days":"–","Average flag to contact")}${kp(ct.length?Math.round(ct.filter(t=>cd(t)<=3).length/ct.length*100)+"%":"–","Contacted within 3 days","lo")}${kp(l.filter(od).length,"Overdue tasks","hi")}${kp(hi.length,"High-risk cases","hi")}<div class="kpi"><button class="btn" id="dl">Download CSV report</button></div></div>
+ <div class="g2"><div class="card"><h2>Days from flag to first contact</h2>${cvs("a1")}</div><div class="card"><h2>Class-wise attendance (last 30 days)</h2>${cvs("a2")}</div><div class="card"><h2>Attendance with next-month forecast</h2>${cvs("a3")}</div><div class="card"><h2>Intervention success tracking</h2>${cvs("a4")}</div></div>
+ <div class="card tw"><h2>Class risk heatmap</h2><table><thead><tr><th>Class</th><th>Students</th><th>High</th><th>Medium</th><th>Low</th><th>Avg attendance</th></tr></thead><tbody>${[3,4,5,6,7,8].filter(c=>v.some(x=>x.s.cls==c)).map(c=>{const o=v.filter(x=>x.s.cls==c),n=counts(o);return`<tr><td>Class ${c}</td><td>${o.length}</td><td><span class="pill High">${n.hi}</span></td><td><span class="pill Medium">${n.md}</span></td><td><span class="pill Low">${n.lo}</span></td><td>${avg(o.map(x=>x.i.pct))}%</td></tr>`}).join("")}</tbody></table></div><div class="card tw" style="margin-top:14px"><h2>High-risk case monitor</h2><table><thead><tr><th>Student</th><th>Class</th><th>Score</th><th>Attendance</th><th>Case status</th></tr></thead><tbody>${hi.map(x=>`<tr><td><button class="lk" data-s="${x.s.id}">${esc(x.s.name)}</button></td><td>${x.s.cls}${x.s.sec}</td><td>${x.r.sc}</td><td>${x.i.pct}%</td><td>${caseStat(x.s.id)}</td></tr>`).join("")||'<tr><td colspan="5" class="note">No high-risk cases.</td></tr>'}</tbody></table></div>`};
+P.analytics.after=()=>{const v=vis(),l=vt(),cl=[3,4,5,6,7,8].filter(c=>v.some(x=>x.s.cls==c));
+ ch("a1",{type:"bar",data:{labels:["1","2","3","4","5"],datasets:[{label:"Cases",data:[1,2,3,4,5].map(d=>l.filter(t=>cd(t)==d).length),backgroundColor:[1,2,3,4,5].map(d=>d<=3?cv("--lo"):cv("--hi"))}]},options:{plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:"Days (green is within the 3-day target)"}},y:{beginAtZero:true,ticks:{precision:0}}}}});ch("a2",{type:"bar",data:{labels:cl.map(c=>"Class "+c),datasets:[{label:"Attendance %",data:cl.map(c=>avg(v.filter(x=>x.s.cls==c).map(x=>x.i.pct))),backgroundColor:cv("--pri")}]},options:{plugins:{legend:{display:false}},scales:{y:{min:0,max:100}}}});
+ const am=MON.map((_,j)=>avg(v.map(x=>x.s.monthly[j]))),pj=avg(v.map(x=>fc(x.s).proj));ch("a3",{type:"line",data:{labels:[...MON,"Dec (forecast)"],datasets:[{label:"Average attendance %",data:am,borderColor:cv("--pri"),tension:.3},{label:"Forecast",data:[null,null,null,null,null,am[5],pj],borderColor:cv("--hi"),borderDash:[6,4]}]},options:{scales:{y:{min:40,max:100}}}});
+ ch("a4",{type:"bar",data:{labels:STS.map(s=>s.replace("Intervention in progress","In progress").replace("Further review required","Review")),datasets:[{label:"Tasks",data:STS.map((_,k)=>l.filter(t=>t.status==k).length),backgroundColor:[cv("--hi"),cv("--md"),cv("--pri"),cv("--lo"),cv("--acc")]}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+ bindS();$("dl").onclick=csv};
+async function csv(){const r=[["Student ID","Name","Class","School","Attendance %","Consecutive absences","Latest marks %","Heuristic score","Risk level","Case status"],...vis().map(x=>[x.s.id,x.s.name,x.s.cls+x.s.sec,schools[x.s.school],x.i.pct,x.i.consec,x.s.marks[3],x.r.sc,x.r.band,caseStat(x.s.id)])];
+ const t=r.map(a=>a.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n"),fn="schoolsaathi_demo_report.csv";log("CSV demo report exported");
+ try{const d=window.claude&&await claude.use("downloads");if(d){await d.save({filename:fn,data:t});toast("Report ready")}else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download=fn;a.click();toast("Report downloaded")}}catch(e){toast(e&&e.code=="declined"?"Download cancelled":"Could not save the file")}}
+P.settings=()=>`<h1>Settings</h1><p class="sub">Privacy, access and audit controls.</p><div class="g2"><div class="card f"><h2>Appearance</h2><label for="th">Theme</label><select id="th"><option value="">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select>
+ <h2 style="margin-top:16px">Mode</h2><p class="note">Records are saved on the SchoolSaathi server and shared by all signed-in staff. They start as 60 fictional demo students. Only the principal can reset them.</p><button class="btn alt" id="rs">Reset demo data</button></div>
+ <div class="card"><h2>Role-based access</h2>${Object.values(USERS).map(u=>`<p style="margin:6px 0"><b>${u.role}</b>${u.role==U.role?" (you)":""}<br><span class="note">${u.d}</span></p>`).join("")}</div>
+ <div class="card"><h2>Responsible AI and privacy</h2><ul class="l"><li>All students are fictional. Guardian numbers are masked.</li><li>Scores are heuristic prompts for review, not decisions.</li><li>Case changes need a human verification tick.</li><li>Every update goes to the audit trail.</li><li>Designed around DPDP Act 2023 principles: parental consent before contact, data minimisation, retention limits. Needs legal review before production.</li><li>Risk weights follow common attendance, behaviour and course-performance early-warning indicators and must be calibrated on pilot data.</li><li>No child is labelled, punished or excluded because of a score.</li></ul></div>
+ <div class="card tw"><h2>Audit trail</h2><table><tbody>${AUD.slice(0,12).map(a=>`<tr><td class="note">${a.t}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td></tr>`).join("")}</tbody></table></div></div>`;
+P.settings.after=()=>{$("th").value=document.documentElement.dataset.theme||"";$("th").onchange=e=>{e.target.value?document.documentElement.dataset.theme=e.target.value:delete document.documentElement.dataset.theme;render()};$("rs").onclick=async()=>{if(U.role!="Principal"){toast("Only the principal can reset the records");return}init();ST.p=null;ST.sel=null;ST.tk=null;try{await fetch(API+"/api/state",{method:"DELETE",headers:H()});SV=0;await saveNow()}catch(e){}toast("Demo data reset");render()}};
+
+P.att=()=>{const c=ST.ac||(ST.ac=(U.cls&&U.cls[0])||5),cl=[3,4,5,6,7,8].filter(k=>vis().some(x=>x.s.cls==k)),l=vis().filter(x=>x.s.cls==c),done=MK[c];
+ return`<h1>${t_("Attendance Entry")}</h1><p class="sub">Tick only the children who are absent today (${TODAY}). Saving updates risk scores and raises new flags automatically.</p>
+ <div class="tools">${cl.map(k=>`<button class="chip" data-c="${k}" aria-pressed="${k==c}">Class ${k}</button>`).join("")}</div>
+ <div class="split"><div class="card tw"><table><thead><tr><th>Absent</th><th>ID</th><th>Student</th><th>Attendance</th></tr></thead><tbody>${l.map(x=>`<tr><td><input type="checkbox" class="ab" value="${x.s.id}" ${done?"disabled":""} ${done&&done.includes(x.s.id)?"checked":""} aria-label="Absent: ${esc(x.s.name)}"></td><td>${x.s.id}</td><td>${esc(x.s.name)}</td><td>${x.i.pct}%</td></tr>`).join("")}</tbody></table></div>
+ <div class="card f"><h2>Save or import</h2><p><button class="btn" id="as" ${edit()&&!done?"":"disabled"}>Save attendance for Class ${c}</button></p>${done?'<p class="note">Already saved for today.</p>':""}${edit()?"":'<p class="note">View only for your role.</p>'}
+ <label for="ci">Import CSV (student ID, then P or A per line)</label><input type="file" id="ci" accept=".csv,text/csv" ${edit()?"":"disabled"}><p class="note">Saved to the server for all staff. Production would also add an offline sync queue.</p></div></div>`};
+P.att.after=()=>{document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ST.ac=+b.dataset.c;render()});
+ const apply=(ids,ab)=>{const n0=T.length;ids.forEach(id=>{const s=S.find(z=>z.id==id);s.daily.shift();s.daily.push(ab.has(id)?0:1);s.monthly[5]=inp(s).pct});
+  rows=S.map(s=>({s,i:inp(s),r:score(inp(s))}));rows.forEach(x=>{if(x.r.band!="Low"&&ids.includes(x.s.id))recs(x.i).slice(0,2).forEach(g=>addTask(x.s,g.issue,g.actions[0],true))});
+  log("Attendance saved for "+ids.length+" students, "+(T.length-n0)+" new flag(s)");toast(ids.length+" saved. "+(T.length-n0)+" new flag(s) raised.");render()};
+ $("as").onclick=()=>{const bx=[...document.querySelectorAll(".ab")],ab=new Set(bx.filter(e=>e.checked).map(e=>e.value));MK[ST.ac]=[...ab];apply(bx.map(e=>e.value),ab)};
+ $("ci").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(tx=>{const ab=new Set(),ids=[];tx.split(/\r?\n/).forEach(r=>{const[id,st]=r.split(",").map(z=>z.trim());if(/^SS-\d+$/.test(id)&&vis().some(x=>x.s.id==id)){ids.push(id);if(/^(a|0|absent)$/i.test(st))ab.add(id)}});if(!ids.length){toast("No valid rows. Use lines like SS-1001,P");return}apply(ids,ab)})}};
+
+// ---------- AI model lab: connects to the optional FastAPI training service ----------
+P.ai=()=>`<h1>AI Model Lab</h1>
+<p class="sub">Train and evaluate a supervised early-warning model using approved, anonymised historical school records. The existing explainable weighted score remains available as a transparent baseline.</p>
+<div class="warn"><b>Important:</b> The 60 records currently in this demo are fictional and must never be used to claim model accuracy or train a real dropout model. A useful model requires real, lawfully collected historical examples with a clearly defined outcome label, independent evaluation and school review. A model flag is only a prompt for supportive human follow-up.</div>
+<div class="g2">
+ <div class="card">
+  <h2>1. Model connection and status</h2>
+  <p id="ai-status" class="note">Checking the local AI service…</p>
+  <p id="ai-model" class="note">No model status loaded yet.</p>
+  <button class="btn alt" id="ai-refresh">Refresh status</button>
+ </div>
+ <div class="card">
+  <h2>2. Train a model</h2>
+  <p class="note">Upload a CSV with the required feature columns and the outcome label. Training runs on the SchoolSaathi server and can take up to a minute. To test the pipeline, download the synthetic sample file below; it says nothing about real dropout.</p>
+  <label for="ai-file">Anonymised labelled training CSV</label>
+  <input id="ai-file" type="file" accept=".csv,text/csv">
+  <p><button class="btn" id="ai-train">Train and evaluate model</button> <button class="btn alt" id="ai-sample" type="button">Download sample CSV (synthetic)</button></p>
+  <p id="ai-train-result" class="note">Training metrics will appear here after a successful run.</p>
+ </div>
+</div>
+<div class="g2">
+ <div class="card f">
+  <h2>3. Try a prediction</h2>
+  <p class="note">Enter a student's school-related indicators. Do not enter names, phone numbers, caste, religion, disability labels or other identifying/sensitive details.</p>
+  <div class="fg">
+   <div><label for="ai-att">Attendance (%)</label><input id="ai-att" type="number" min="0" max="100" value="68"></div>
+   <div><label for="ai-abs">Consecutive absences</label><input id="ai-abs" type="number" min="0" max="60" value="5"></div>
+   <div><label for="ai-drop">Attendance drop (points)</label><input id="ai-drop" type="number" min="0" max="100" value="18"></div>
+   <div><label for="ai-marks">Latest marks (%)</label><input id="ai-marks" type="number" min="0" max="100" value="42"></div>
+   <div><label for="ai-grade">Grades declining (0/1)</label><select id="ai-grade"><option value="1">Yes</option><option value="0">No</option></select></div>
+   <div><label for="ai-fin">Financial support needed (0/1)</label><select id="ai-fin"><option value="0">Unknown / not confirmed</option><option value="1">Yes, confirmed</option></select></div>
+   <div><label for="ai-mig">Migration barrier (0/1)</label><select id="ai-mig"><option value="0">Unknown / not confirmed</option><option value="1">Yes, confirmed</option></select></div>
+   <div><label for="ai-eng">Engagement concern (0/1)</label><select id="ai-eng"><option value="0">Unknown / not confirmed</option><option value="1">Yes, confirmed</option></select></div>
+   <div><label for="ai-health">Health/distance barrier (0/1)</label><select id="ai-health"><option value="0">Unknown / not confirmed</option><option value="1">Yes, confirmed</option></select></div>
+   <div><label for="ai-trend">3-month decline (0/1)</label><select id="ai-trend"><option value="1">Yes</option><option value="0">No</option></select></div>
+   <div><label for="ai-week">Weekday absence pattern (0/1)</label><select id="ai-week"><option value="0">No / unknown</option><option value="1">Yes, confirmed</option></select></div>
+  </div>
+  <p><button class="btn" id="ai-predict">Run model prediction</button></p>
+ </div>
+ <div class="card" id="ai-prediction">
+  <h2>Prediction result</h2>
+  <p class="note">Connect the AI service and train a model before requesting a prediction.</p>
+ </div>
+</div>
+<div class="card">
+ <h2>Required training CSV columns</h2>
+ <p class="note">Use one row per historical student-period, with a consistent observation date and outcome window. The target must be based on a verified definition (for example, confirmed not enrolled after 90 days despite follow-up), not an existing heuristic score.</p>
+ <div class="tw"><table><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody>
+ ${[
+ ["attendance_pct","Attendance percentage in the defined observation window (0–100)"],
+ ["consecutive_absences","Consecutive school days absent"],
+ ["attendance_drop_points","Recent attendance decline in percentage points"],
+ ["marks_latest_pct","Latest available marks percentage (0–100)"],
+ ["grades_declining","Whether academic performance is declining (0/1)"],
+ ["financial_support_needed","Confirmed need for financial support (0/1; otherwise 0)"],
+ ["migration_barrier","Confirmed migration-related barrier (0/1; otherwise 0)"],
+ ["engagement_concern","Teacher-verified engagement concern (0/1; otherwise 0)"],
+ ["health_or_distance_barrier","Confirmed health or distance barrier (0/1; otherwise 0)"],
+ ["three_month_attendance_decline","Attendance declined across three consecutive months (0/1)"],
+ ["weekday_absence_pattern","Verified recurring weekday absence pattern (0/1)"],
+ ["dropout_within_90_days","Verified target outcome: 1=yes, 0=no"]
+ ].map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td></tr>`).join("")}
+ </tbody></table></div>
+ <p class="note">Keep a separate data dictionary, consent/legal basis, retention schedule and de-identification process. Avoid using protected traits or proxy variables. Split evaluation by time or school where possible to reduce leakage. Review false positives/negatives and performance across relevant groups before any pilot.</p>
+</div>`;
+
+P.ai.after=()=>{
+ const status=$("ai-status"),model=$("ai-model"),trainResult=$("ai-train-result"),prediction=$("ai-prediction");
+ const api=API;
+ const setMsg=(el,msg)=>{if(el)el.textContent=msg};
+ const refresh=async()=>{
+  try{
+   const r=await fetch(api+"/model/status",{headers:H()});if(!r.ok)throw new Error("HTTP "+r.status);
+   const d=await r.json();
+   setMsg(status,"AI service connected · "+(d.trained?"Model trained":"No trained model yet"));
+   setMsg(model,d.trained?("Model: "+d.model_type+" · trained "+(d.trained_at||"time unavailable")+" · features: "+d.feature_count+" · Data: "+(d.data_source||"unknown")):"Train with an approved, labelled CSV to create a model.");
+  }catch(e){setMsg(status,"AI service not reachable. Check that the SchoolSaathi server is running and you are signed in.");setMsg(model,"The explainable rule-based score still works on its own.") }
+ };
+ $("ai-refresh").onclick=refresh;
+ $("ai-train").disabled=!edit();$("ai-train").title=edit()?"":"CRC role is view-only";
+ $("ai-sample").onclick=async()=>{try{const r=await fetch(api+"/model/sample.csv",{headers:H()});if(!r.ok)throw new Error("HTTP "+r.status);const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download="schoolsaathi_sample_training_data.csv";a.click();toast("Sample file downloaded")}catch(e){toast("Could not download the sample file")}};
+ $("ai-train").onclick=async()=>{
+  const file=$("ai-file").files[0];if(!file){setMsg(trainResult,"Choose a CSV file first.");return}
+  const btn=$("ai-train"),fd=new FormData();fd.append("file",file);btn.disabled=true;
+  setMsg(trainResult,"Uploading and training. This can take up to a minute. Please keep this page open.");
+  try{
+   const r=await fetch(api+"/model/train",{method:"POST",headers:H(),body:fd});const d=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(errText(d,r.status));
+   const m=d.metrics,pc=v=>v==null?"n/a":Math.round(v*100)+"%";
+   setMsg(trainResult,`Training complete on ${d.rows} rows. Selected: ${d.selected_label}. On held-out students it caught ${pc(m.recall)} of dropouts (recall), ${pc(m.precision)} of its flags were correct (precision), ROC-AUC ${m.roc_auc}, balanced accuracy ${pc(m.balanced_accuracy)}. Flag threshold ${d.flag_threshold}. Predictions now use this model. See Model Evaluation for all models.`);
+   await refresh();
+  }catch(e){setMsg(trainResult,"Training not completed: "+(e.message=="Failed to fetch"?"the server did not answer (it may have timed out). Try a smaller file.":e.message))}
+  finally{btn.disabled=!edit()}
+ };
+ $("ai-predict").onclick=async()=>{
+  const num=id=>Number($(id).value),show=h=>prediction.innerHTML="<h2>Prediction result</h2>"+h;
+  for(const [id,n,lo,hi] of [["ai-att","Attendance",0,100],["ai-abs","Consecutive absences",0,60],["ai-drop","Attendance drop",0,100],["ai-marks","Latest marks",0,100]]){
+   const v=$(id).value.trim();if(v===""||isNaN(+v)||+v<lo||+v>hi){show(`<p class="note">${n} must be a number from ${lo} to ${hi}.</p>`);$(id).focus();return}}
+  const payload={attendance_pct:num("ai-att"),consecutive_absences:num("ai-abs"),attendance_drop_points:num("ai-drop"),marks_latest_pct:num("ai-marks"),
+   grades_declining:num("ai-grade"),financial_support_needed:num("ai-fin"),migration_barrier:num("ai-mig"),
+   engagement_concern:num("ai-eng"),health_or_distance_barrier:num("ai-health"),
+   three_month_attendance_decline:num("ai-trend"),weekday_absence_pattern:num("ai-week")};
+  show("<p class='note'>Requesting prediction...</p>");
+  try{
+   const d=await modelPredict(payload);
+   show(`<div class="big">${Math.round(d.score*100)}<small> / 100 model score</small></div><div class="meter"><i style="width:${Math.round(d.score*100)}%"></i></div><p><b>${esc(d.band)} review priority</b></p><p>${esc(d.message)}</p>${reasons(d)}${/SYNTHETIC/i.test(d.data_source||"")?'<p class="note"><b>Demo model:</b> trained on synthetic data, so treat this as a demonstration only.</p>':""}<p class="note">This is a model score, not a verified probability that a child will drop out. Model version: ${esc(d.model_version)}. A teacher must verify context and decide supportive next steps.</p>`);
+  }catch(e){show(`<p class="note">${esc(e.message)}. Check that the server is running and you are signed in.</p>`)}
+ };
+ refresh();
+};
+
+// ---------- Model evaluation ----------
+P.eval=()=>`<h1>Model Evaluation</h1><p class="sub">How each model performs on held-out students, which one is selected, and what drives its scores.</p><div id="ev-body" class="card"><p class="note">Loading evaluation...</p></div>`;
+P.eval.after=async()=>{
+ const box=$("ev-body");
+ try{
+  const r=await fetch(API+"/model/evaluation",{headers:H()});if(!r.ok)throw new Error(r.status==401?"Please sign in again":"HTTP "+r.status);
+  const e=await r.json(),f=v=>v==null?"-":v.toFixed(3),pc=v=>v==null?"-":Math.round(v*100)+"%";
+  const warn=/SYNTHETIC/i.test(e.data_source)?`<div class="warn"><b>Synthetic data:</b> the model on this page was trained on generated data to test the pipeline. These numbers say nothing about real dropout. Upload approved, anonymised records in AI Model Lab to train a real model.</div>`:"";
+  const rows=e.models.map(m=>`<tr${m.selected?' style="background:var(--pri2)"':""}><td><b>${esc(m.label)}</b>${m.selected?' <span class="pill Low">Selected</span>':""}<br><span class="note">${esc(m.note)}</span></td><td>${f(m.holdout.roc_auc)}</td><td>${f(m.holdout.pr_auc)}</td><td>${pc(m.holdout.recall)}</td><td>${pc(m.holdout.precision)}</td><td>${f(m.holdout.f1)}</td><td>${pc(m.holdout.accuracy)}</td><td>${m.cv?f(m.cv.roc_auc_mean)+" ± "+f(m.cv.roc_auc_std):"-"}</td></tr>`).join("");
+  const col={rule_based:"#8a8f98",logistic_regression:"#2f6fdc",gradient_boosting:"#d9822b",random_forest:"#2a9d6f"};
+  const path=p=>"M"+p.map(q=>(44+q[0]*320).toFixed(1)+","+(300-q[1]*270).toFixed(1)).join(" L");
+  const roc=`<svg viewBox="0 0 400 340" role="img" aria-label="ROC curves for each model" style="width:100%;max-width:460px;color:var(--mut)"><g stroke="currentColor" stroke-opacity=".3" fill="none"><rect x="44" y="30" width="320" height="270"/><path d="M44,300 L364,30" stroke-dasharray="4 4"/></g><g fill="currentColor" font-size="11" text-anchor="middle"><text x="44" y="316">0</text><text x="204" y="316">0.5</text><text x="364" y="316">1</text><text x="204" y="334">False positive rate</text><text x="30" y="304" text-anchor="end">0</text><text x="30" y="169" text-anchor="end">0.5</text><text x="30" y="34" text-anchor="end">1</text><text transform="translate(12,165) rotate(-90)">True positive rate</text></g>${e.models.map(m=>`<path d="${path(e.roc[m.key])}" fill="none" stroke="${col[m.key]}" stroke-width="${m.selected?3.4:2}" ${m.kind=="baseline"?'stroke-dasharray="6 3"':""}/>`).join("")}</svg><div class="note">${e.models.map(m=>`<span style="display:inline-block;margin:2px 12px 2px 0"><i style="display:inline-block;width:12px;height:12px;border-radius:2px;background:${col[m.key]};vertical-align:-1px"></i> ${esc(m.label)} (AUC ${f(m.holdout.roc_auc)})</span>`).join("")}</div>`;
+  const c=e.confusion,cell=(n,t,bad)=>`<td style="text-align:center;padding:14px;${bad?"":"background:var(--pri2)"}"><div style="font-size:22px;font-weight:700">${n}</div><div class="note">${t}</div></td>`;
+  const mx=Math.max(1e-9,...e.importance.map(x=>x.value));
+  const imp=e.importance.map(x=>`<div class="shp"><span>${esc(x.label)}</span><div class="sb"><i class="dn" style="width:${Math.round(x.value/mx*100)}%"></i></div><b>${x.value.toFixed(2)}</b></div>`).join("");
+  box.outerHTML=`${warn}
+  <div class="card"><h2>1. Model comparison</h2><p class="note">All models are scored on the same ${e.holdout_rows} held-out students (${Math.round(e.positive_rate*100)}% dropped out in the data). Data: ${esc(e.data_source)}. Trained ${esc(e.trained_at)}.</p>
+  <div class="tw"><table><thead><tr><th>Model</th><th>ROC-AUC</th><th>PR-AUC</th><th>Recall</th><th>Precision</th><th>F1</th><th>Accuracy</th><th>5-fold CV AUC</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="note">Always predicting "stays" would score ${pc(e.majority_accuracy)} accuracy, so judge models by recall and precision, not accuracy alone. Recall = share of students who dropped out that were flagged. Precision = share of flagged students who dropped out. ROC-AUC and PR-AUC rank students without a threshold. The simplest model within 0.01 cross-validated AUC of the best one is selected, so teachers get the easiest explanation.</p></div>
+  <div class="g2"><div class="card"><h2>2. ROC curves</h2>${roc}</div>
+  <div class="card"><h2>3. Confusion matrix: ${esc(c.model)}</h2><div class="tw"><table><thead><tr><th></th><th>Flagged</th><th>Not flagged</th></tr></thead><tbody><tr><th>Dropped out</th>${cell(c.tp,"found",0)}${cell(c.fn,"missed",1)}</tr><tr><th>Stayed</th>${cell(c.fp,"false alarm",1)}${cell(c.tn,"correctly left",0)}</tr></tbody></table></div>
+  <p>Of ${c.tp+c.fn} students who dropped out, the model flagged ${c.tp} (${pc(c.tp/Math.max(1,c.tp+c.fn))}) and missed ${c.fn}. It also flagged ${c.fp} students who stayed, so every flag needs a teacher's check.</p></div></div>
+  <div class="card"><h2>4. What drives the model</h2><p class="note">${esc(e.importance_method)}, in ${esc(e.importance_unit)}.</p>${imp}</div>
+  <div class="card" id="ev-cmp"><h2>5. Model versus rules on your demo students</h2><p class="note">Loading...</p></div>
+  <div class="card"><h2>How to read this</h2><ul>${e.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`;
+  cmp(e);
+ }catch(err){box.innerHTML=`<p class="note">Could not load the evaluation (${esc(err.message)}). Make sure the SchoolSaathi server is running and you are signed in.</p>`}
+ async function cmp(e){
+  const el=$("ev-cmp");
+  try{
+   const list=vis().map(x=>x.s),items=list.map(s=>{const i=inp(s);return{id:s.id,attendance_pct:i.pct,consecutive_absences:i.consec,attendance_drop_points:i.drop,marks_latest_pct:s.marks[3],grades_declining:+!!i.g,financial_support_needed:+(i.fin===true),migration_barrier:+(i.mig===true),engagement_concern:+(i.dis===true),health_or_distance_barrier:+(i.hlt===true),three_month_attendance_decline:+!!i.tr,weekday_absence_pattern:+!!i.mf}});
+   const r=await fetch(API+"/model/predict_batch",{method:"POST",headers:H({"Content-Type":"application/json"}),body:JSON.stringify({students:items})});
+   const d=await r.json();if(!r.ok)throw new Error(d.detail||"HTTP "+r.status);
+   const by={};d.results.forEach(x=>by[x.id]=x);
+   const rows=list.map(s=>({s,rb:score(inp(s)).band,m:by[s.id]})).filter(x=>x.m).sort((a,b)=>b.m.score-a.m.score);
+   const agree=rows.filter(x=>x.rb==x.m.band).length;
+   el.innerHTML=`<h2>5. Model versus rules on your demo students</h2><p class="note">The ${esc(d.model)} model and the explainable rules scored the same ${rows.length} students. They agree on ${agree} (${Math.round(agree/Math.max(1,rows.length)*100)}%). Where they differ, a teacher should look at the reasons for both. The model was trained on ${esc(e.data_source)}.</p><div class="tw"><table><thead><tr><th>Student</th><th>Class</th><th>Rules</th><th>Model score</th><th>Model</th></tr></thead><tbody>${rows.slice(0,15).map(x=>`<tr><td>${esc(x.s.name)}<br><span class="note">${esc(x.s.id)}</span></td><td>${esc(x.s.cls)}</td><td>${pill(x.rb)}</td><td>${Math.round(x.m.score*100)}</td><td>${pill(x.m.band)}</td></tr>`).join("")}</tbody></table></div><p class="note">Showing the 15 highest model scores.</p>`;
+  }catch(err){el.innerHTML=`<h2>5. Model versus rules on your demo students</h2><p class="note">Could not score the demo students (${esc(err.message)}).</p>`}}
+};
+
+// ---------- model helpers ----------
+const errText=(d,st)=>Array.isArray(d.detail)?d.detail.map(x=>((x.loc||[]).slice(-1)[0]||"input")+": "+x.msg).join("; "):(d.detail||(st==401?"Please sign in again":"Server error "+st));
+async function modelPredict(p){const r=await fetch(API+"/model/predict",{method:"POST",headers:H({"Content-Type":"application/json"}),body:JSON.stringify(p)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(errText(d,r.status));return d}
+const featOf=s=>{const i=inp(s);return{attendance_pct:i.pct,consecutive_absences:i.consec,attendance_drop_points:i.drop,marks_latest_pct:s.marks[3],grades_declining:+!!i.g,financial_support_needed:+(i.fin===true),migration_barrier:+(i.mig===true),engagement_concern:+(i.dis===true),health_or_distance_barrier:+(i.hlt===true),three_month_attendance_decline:+!!i.tr,weekday_absence_pattern:+!!i.mf}};
+function reasons(d,n){const ex=(d.explanation||[]).slice(0,n||6),mx=Math.max(1e-9,...ex.map(e=>Math.abs(e.impact)));return ex.length?`<p style="margin-top:12px"><b>Why this score</b> <span class="note">(${esc(d.explain_method)}; red raises, blue lowers)</span></p>`+ex.map(e=>`<div class="shp"><span>${esc(e.label)}</span><div class="sb"><i class="${e.impact>=0?"up":"dn"}" style="width:${Math.round(Math.abs(e.impact)/mx*100)}%"></i></div><b>${e.impact>0?"+":""}${e.impact.toFixed(2)}</b></div>`).join(""):""}
+async function profileModel(s,x){
+ try{const d=await modelPredict(featOf(s)),el=$("pm");if(!el)return;
+  el.innerHTML=`<h2>AI model prediction ${pill(d.band)}</h2><div class="big">${Math.round(d.score*100)}<small> / 100 model score</small></div><p>${esc(d.message)}</p>${reasons(d,5)}<p class="note">The rule-based score says ${x.r.band} and the model says ${d.band}. ${x.r.band==d.band?"They agree.":"They differ, so read the reasons for both."} ${/SYNTHETIC/i.test(d.data_source||"")?"The model is trained on synthetic demo data, so this is a demonstration only. ":""}A teacher decides what support to offer.</p>`}
+ catch(e){const el=$("pm");if(el)el.innerHTML=`<h2>AI model prediction</h2><p class="note">Not available (${esc(e.message)}). The rule-based score above still works.</p>`}}
+
+// ---------- shared records on the server ----------
+let SV=0;
+const snap=()=>({S,T,AUD:AUD.slice(0,500),NH:NH.slice(0,200),MK});
+async function loadState(){
+ if(CFG.online===false||!TOKEN)return;
+ try{const r=await fetch(API+"/api/state",{headers:H()});if(!r.ok)return;const d=await r.json();
+  if(d.data){S=d.data.S;T=d.data.T;AUD=d.data.AUD||[];NH=d.data.NH||[];MK=d.data.MK||{};rows=S.map(s=>({s,i:inp(s),r:score(inp(s))}));SV=d.version}
+  else{SV=0;if(edit())await saveNow()}}catch(e){}}
+async function saveNow(){
+ clearTimeout(touch.t);if(!TOKEN||!U||!edit()||CFG.online===false)return;
+ try{const r=await fetch(API+"/api/state",{method:"PUT",headers:H({"Content-Type":"application/json"}),body:JSON.stringify({version:SV,data:snap()})});
+  if(r.ok){SV=(await r.json()).version;return}
+  if(r.status==409){toast("Someone else saved changes. Loading the latest records.");await loadState();render()}
+ }catch(e){}}
+function touch(){clearTimeout(touch.t);touch.t=setTimeout(saveNow,500)}
+
+// ---------- login (server-side) ----------
+const API=location.protocol=="file:"?"http://127.0.0.1:8000":"";
+let TOKEN="",CFG={demo:null,online:null};
+const H=x=>Object.assign({Authorization:"Bearer "+TOKEN},x||{});
+const store=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
+const LS={role:"teacher",busy:false};
+function setUser(d){if(d.token)TOKEN=d.token;U=Object.assign({},USERS[d.role],{name:d.name})}
+async function boot(){
+ try{const c=await fetch(API+"/api/config");CFG.demo=(await c.json()).demo;CFG.online=true}catch(e){CFG.online=false}
+ let t=null;try{t=sessionStorage.getItem("ss_token")}catch(e){}
+ if(t&&CFG.online){try{const r=await fetch(API+"/api/me",{headers:{Authorization:"Bearer "+t}});if(r.ok){setUser(Object.assign(await r.json(),{token:t}));await loadState()}else store("ss_token",null)}catch(e){}}
+ render()}
+function loginView(R){const u=USERS[LS.role],dm=CFG.demo&&CFG.demo[LS.role];
+ R.innerHTML=`<div class="login"><div style="display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;color:var(--pri)">${LOGO.replace('fill="#fff"','fill="var(--pri2)"')}SchoolSaathi</div><p class="sub" style="margin-top:8px">Early warning and support for children at risk of leaving school. Staff sign-in for Daskroi Primary School.</p>
+ <div class="card f"><h2>Sign in</h2>${CFG.online===false?`<div class="lerr" role="alert">Cannot reach the SchoolSaathi server. Start it, then open <b>http://127.0.0.1:8000</b>.</div>`:""}<div class="lrole" role="group" aria-label="Sign in as">${Object.entries(USERS).map(([k,x])=>`<button type="button" class="chip" data-r="${k}" aria-pressed="${k==LS.role}">${x.role}</button>`).join("")}</div>
+ <p class="note" style="margin:0">${u.d}</p>
+ <div id="lf"><label for="lu">User ID</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false">
+ <label for="lp">Password</label><div class="pw"><input id="lp" type="password" autocomplete="current-password"><button type="button" class="lk" id="ls" aria-pressed="false">Show</button></div>
+ <div id="le" class="lerr" role="alert" hidden></div>
+ <button class="btn full" type="button" id="lgo">Sign in as ${u.role}</button></div>
+ <p class="note" style="margin:12px 0 0"><button type="button" class="lk" id="lf2">Forgot password?</button></p>
+ ${dm?`<div class="demo">Demo account: ID <code>${esc(dm.id)}</code> · Password <code>${esc(dm.pw)}</code> <button type="button" class="lk" id="fill">Fill in</button></div>`:""}
+ <p class="note">Student records in this build are fictional. Risk scores support, and never replace, a teacher's judgement.</p></div></div>`;
+ const err=m=>{const e=$("le");e.textContent=m;e.hidden=!m};
+ R.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{LS.role=b.dataset.r;render();$("lu").focus()});
+ $("ls").onclick=()=>{const p=$("lp"),sh=p.type=="password";p.type=sh?"text":"password";$("ls").textContent=sh?"Hide":"Show";$("ls").setAttribute("aria-pressed",sh)};
+ if($("fill"))$("fill").onclick=()=>{$("lu").value=dm.id;$("lp").value=dm.pw;err("")};
+ $("lf2").onclick=()=>toast("Ask the school administrator or CRC office to reset your password");
+ const go=async()=>{
+  const id=$("lu").value.trim(),pw=$("lp").value.trim();
+  if(!id||!pw){err("Enter both your User ID and password.");return}
+  if(LS.busy)return;LS.busy=true;$("lgo").textContent="Signing in...";
+  try{
+   const r=await fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:id,password:pw,role:LS.role})});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok){err(d.detail||"Sign-in failed.");$("lp").value="";$("lp").focus();return}
+   store("ss_token",d.token);setUser(d);ST.page="dash";ST.m.sid=null;ST.p=null;await loadState();log("Signed in");render();
+  }catch(e){err("Cannot reach the SchoolSaathi server. Start it, then open http://127.0.0.1:8000")}
+  finally{LS.busy=false;const g=$("lgo");if(g)g.textContent="Sign in as "+USERS[LS.role].role}};
+ $("lgo").onclick=go;["lu","lp"].forEach(i=>$(i).onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();go()}})}
+
+// ---------- shell ----------
+function render(){CH.splice(0).forEach(c=>c.destroy());const R=$("root");
+ if(window.Chart){Chart.defaults.color=cv("--mut");Chart.defaults.borderColor=cv("--ln")}
+ if(!U){loginView(R);return}
+ const cur=ST.page=="profile"?"students":ST.page;
+ R.innerHTML=`<div class="app"><aside><div class="logo">${LOGO}SchoolSaathi</div>${NAV.map(n=>`<button class="nv" data-p="${n[0]}" ${cur==n[0]?'aria-current="page"':""}><svg viewBox="0 0 24 24"><path d="${IC[n[0]]}"/></svg>${t_(n[1])}</button>`).join("")}<div class="who">${esc(U.name)}<br>${U.role}<br><button class="nv" id="lg" style="padding:6px 0">${LG=="gu"?"English":"ગુજરાતી"}</button><button class="nv" id="lo" style="padding:6px 0">${t_("Sign out")}</button></div></aside><main id="main">${P[ST.page]()}</main></div>`;
+ R.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ST.page=b.dataset.p;render();window.scrollTo(0,0)});$("lg").onclick=()=>{LG=LG=="gu"?"en":"gu";render()};$("lo").onclick=async()=>{log("Signed out");await saveNow();fetch(API+"/api/logout",{method:"POST",headers:H()}).catch(()=>{});store("ss_token",null);TOKEN="";U=null;render()};
+ if(P[ST.page].after)P[ST.page].after()}
+init();render();boot();
+</script>
+</body>
+</html>
